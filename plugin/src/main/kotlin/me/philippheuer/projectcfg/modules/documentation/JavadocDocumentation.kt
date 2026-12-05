@@ -107,10 +107,11 @@ class JavadocDocumentation constructor(override var ctx: IProjectContext) : Plug
                 it.doLast(object : Action<Task> {
                     // this can not be a lambda! see https://docs.gradle.org/7.3.1/userguide/validation_problems.html#implementation_unknown
                     override fun execute(t: Task) {
-                        project.copy { cp ->
-                            cp.from(project.file("${it.destinationDir!!}/element-list"))
-                            cp.into(it.destinationDir!!)
-                            cp.rename { "package-list" }
+                        // no Project access at execution time (configuration cache)
+                        val destinationDir = (t as Javadoc).destinationDir ?: return
+                        val elementList = destinationDir.resolve("element-list")
+                        if (elementList.exists()) {
+                            elementList.copyTo(destinationDir.resolve("package-list"), overwrite = true)
                         }
                     }
                 })
@@ -121,8 +122,9 @@ class JavadocDocumentation constructor(override var ctx: IProjectContext) : Plug
             it.doFirst(object : Action<Task> {
                 // this can not be a lambda! see https://docs.gradle.org/7.3.1/userguide/validation_problems.html#implementation_unknown
                 override fun execute(t: Task) {
-                    if (it.destinationDir?.exists() == true) {
-                        it.destinationDir?.deleteRecursively()
+                    val destinationDir = (t as Javadoc).destinationDir
+                    if (destinationDir?.exists() == true) {
+                        destinationDir.deleteRecursively()
                     }
                 }
             })

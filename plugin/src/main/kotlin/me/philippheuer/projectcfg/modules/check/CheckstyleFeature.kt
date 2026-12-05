@@ -60,14 +60,11 @@ class CheckstyleFeature constructor(override var ctx: IProjectContext) : PluginM
                         val file = ProjectConfigurationPlugin::class.java.classLoader.getResource("checkstyle/${config.checkstyleRuleSet.get()}.xml")
                             ?: throw GradleException("checkstyle ruleset ${config.checkstyleRuleSet.get()} is not supported!")
                         PluginLogger.log(LogLevel.INFO, "using checkstyle ruleset [${config.checkstyleRuleSet.get()}]")
-                        val targetFile = project.file("${project.buildDir}/tmp/checkstyle.xml")
-
-                        val fileContent = file.readText()
-                        targetFile.parentFile.mkdirs()
-                        targetFile.writeText(fileContent)
-                        it.configFile = targetFile
+                        // in-memory resource instead of a file written at configuration time,
+                        // which would be missing after `clean` when the configuration cache is reused
+                        it.config = project.resources.text.fromString(file.readText())
                     }
-                    PluginLogger.log(LogLevel.INFO, "using checkstyle config [${it.configFile}]")
+                    PluginLogger.log(LogLevel.INFO, "using checkstyle config [${it.config}]")
 
                     // fail-on-error
                     it.isIgnoreFailures = !config.strictChecks.get()

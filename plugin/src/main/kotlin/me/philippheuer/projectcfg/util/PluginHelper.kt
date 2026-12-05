@@ -8,8 +8,6 @@ import java.io.File
 
 class PluginHelper {
     companion object {
-        private val isIDEA = System.getProperty("idea.fatal.error.notification") != null
-        private val isCI = "true".equals(System.getenv("CI"), true)
 
         /**
          * managed file
@@ -35,12 +33,13 @@ class PluginHelper {
             defaultPropertyFile.writeText(content.toString())
         }
 
+        // read on every call (not cached in a static) so the configuration cache records them as build inputs
         fun isIDEA(): Boolean {
-            return isIDEA
+            return System.getProperty("idea.fatal.error.notification") != null
         }
 
         fun isCI(): Boolean {
-            return isCI
+            return "true".equals(System.getenv("CI"), true)
         }
 
         /**

@@ -1,3 +1,4 @@
+import org.gradle.plugin.compatibility.compatibility
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -86,6 +87,11 @@ gradlePlugin {
                 "best-practice"
             )
             implementationClass = "me.philippheuer.projectcfg.ProjectConfigurationPlugin"
+            compatibility {
+                features {
+                    configurationCache = true
+                }
+            }
         }
     }
 }

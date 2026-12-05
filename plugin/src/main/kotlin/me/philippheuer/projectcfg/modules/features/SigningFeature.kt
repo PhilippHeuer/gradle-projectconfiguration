@@ -58,8 +58,13 @@ class SigningFeature(override var ctx: IProjectContext) : PluginModule {
         }
 
         // toggle signing based on task graph
-        ctx.project.tasks.withType(Sign::class.java) {
-            it.onlyIf { !ctx.project.gradle.taskGraph.hasTask("publishToMavenLocal") }
+        // resolved once the task graph is ready, so the onlyIf spec does not capture the Project (configuration cache)
+        val skipSigning = ctx.project.objects.property(Boolean::class.java).convention(false)
+        ctx.project.gradle.taskGraph.whenReady { graph ->
+            skipSigning.set(graph.allTasks.any { task -> task.name == "publishToMavenLocal" })
+        }
+        ctx.project.tasks.withType(Sign::class.java).configureEach {
+            it.onlyIf { !skipSigning.get() }
         }
     }
 }
