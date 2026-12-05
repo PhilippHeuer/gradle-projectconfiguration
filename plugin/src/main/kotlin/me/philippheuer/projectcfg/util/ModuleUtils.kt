@@ -29,6 +29,11 @@ class ModuleUtils {
                 // post process config
                 config.postProcess()
 
+                // project coordinates for every project - the type modules also set these, but don't run for a root project with subprojects,
+                // which would otherwise have no group / version (e.g. used by the CycloneDX SBOM tasks)
+                config.artifactGroupId.orNull?.takeIf { it.isNotBlank() }?.let { project.group = it }
+                config.artifactVersion.orNull?.takeIf { it.isNotBlank() }?.let { project.version = it }
+
                 // process module
                 modules.forEach { module ->
                     val moduleName = module.name()

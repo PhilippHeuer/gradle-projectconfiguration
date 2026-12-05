@@ -7,6 +7,7 @@ import me.philippheuer.projectcfg.modules.check.DetektFeature
 import me.philippheuer.projectcfg.modules.documentation.DokkaDocumentation
 import me.philippheuer.projectcfg.modules.documentation.JavadocDocumentation
 import me.philippheuer.projectcfg.modules.features.AutomaticModuleNameFeature
+import me.philippheuer.projectcfg.modules.features.DistFeature
 import me.philippheuer.projectcfg.modules.features.JUnitFeature
 import me.philippheuer.projectcfg.modules.features.JacocoFeature
 import me.philippheuer.projectcfg.modules.features.LoggingLibraryFeature
@@ -19,6 +20,7 @@ import me.philippheuer.projectcfg.modules.features.ShadowFeature
 import me.philippheuer.projectcfg.modules.features.SigningFeature
 import me.philippheuer.projectcfg.modules.features.TestLoggingFeature
 import me.philippheuer.projectcfg.modules.policy.DefaultRepositoryPolicy
+import me.philippheuer.projectcfg.modules.report.CycloneDXSBOM
 import me.philippheuer.projectcfg.modules.report.DependencyReport
 import me.philippheuer.projectcfg.modules.type.JavaApplicationType
 import me.philippheuer.projectcfg.modules.type.JavaLibraryType
@@ -49,6 +51,7 @@ abstract class ProjectConfigurationPlugin : Plugin<Project> {
                 JacocoFeature(ctx),
                 PublishFeature(ctx),
                 PublicationBundleFeature(ctx),
+                DistFeature(ctx),
                 SigningFeature(ctx),
                 ReleaseFeature(ctx),
                 LombokFeature(ctx),
@@ -63,6 +66,7 @@ abstract class ProjectConfigurationPlugin : Plugin<Project> {
                 DetektFeature(ctx),
                 // reporting
                 DependencyReport(ctx),
+                CycloneDXSBOM(ctx),
             )
         }
     }

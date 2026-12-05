@@ -66,6 +66,7 @@ There are options to further configure each `feature`, these links document what
 | Feature   | JUnit5                 | [view](docs/modules/feature-junit5.md)                |
 | Feature   | Manifest               | [view](docs/modules/feature-manifest.md)              |
 | Feature   | VersionUpgrade         | [view](docs/modules/feature-versionupgrade.md)        |
+| Feature   | Dist                   | [view](docs/modules/feature-dist.md)                  |
 | Check     | Checkstyle (Java)      | [view](docs/modules/check-checkstyle.md)              |
 | Check     | Detekt (Kotlin)        | [view](docs/modules/check-detekt.md)                  |
 

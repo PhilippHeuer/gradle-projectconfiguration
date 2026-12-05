@@ -5,8 +5,6 @@ import me.philippheuer.projectcfg.domain.IProjectContext
 import me.philippheuer.projectcfg.domain.PluginModule
 import me.philippheuer.projectcfg.domain.ProjectType
 import me.philippheuer.projectcfg.util.PluginLogger
-import me.philippheuer.projectcfg.util.isRootProject
-import me.philippheuer.projectcfg.util.isRootProjectWithSubprojects
 import me.philippheuer.projectcfg.util.isRootProjectWithoutSubprojectsOrSubproject
 import org.gradle.api.Project
 import org.gradle.api.logging.LogLevel
@@ -34,8 +32,9 @@ class PublicationBundleFeature(override var ctx: IProjectContext) : PluginModule
             configureBundle(ctx.project, ctx.config)
         }
 
+        // registered on the root project from any project, so it also works if the plugin is only applied to subprojects (configureRootBundle only registers once)
         // not perfect, but there doesn't seem to be a easy way to access the config for a subproject
-        if (ctx.project.isRootProjectWithSubprojects() && ctx.project.subprojects.isNotEmpty()) {
+        if (ctx.project.rootProject.subprojects.isNotEmpty()) {
             configureRootBundle(ctx.project, ctx.config)
         }
     }
