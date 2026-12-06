@@ -3,6 +3,7 @@ package me.philippheuer.projectcfg.modules.report
 import me.philippheuer.projectcfg.domain.IProjectContext
 import me.philippheuer.projectcfg.domain.PluginModule
 import me.philippheuer.projectcfg.domain.ProjectType
+import org.cyclonedx.Version
 import org.cyclonedx.model.Component
 import org.cyclonedx.gradle.BaseCyclonedxTask
 import org.cyclonedx.gradle.CyclonedxDirectTask
@@ -37,7 +38,9 @@ class CycloneDXSBOM(override var ctx: IProjectContext) : PluginModule {
                 it.projectType.set(Component.Type.APPLICATION)
             }
 
-            // schemaVersion: use the plugin default (currently 1.7)
+            // the plugin default is still 1.6
+            it.schemaVersion.set(Version.VERSION_17)
+            it.includeLicenseText.set(true)
             it.includeBomSerialNumber.set(false)
             it.includeBuildSystem.set(false)
         }
