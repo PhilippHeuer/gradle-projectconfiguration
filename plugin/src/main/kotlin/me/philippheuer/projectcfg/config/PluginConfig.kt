@@ -2,6 +2,7 @@ package me.philippheuer.projectcfg.config
 
 import me.philippheuer.projectcfg.domain.IProjectFramework
 import me.philippheuer.projectcfg.domain.IProjectLanguage
+import me.philippheuer.projectcfg.domain.IProjectLicense
 import me.philippheuer.projectcfg.domain.IProjectType
 import org.gradle.api.artifacts.repositories.ArtifactRepository
 import org.gradle.api.logging.LogLevel
@@ -46,6 +47,21 @@ interface PluginConfig {
 
     // artifact description
     val artifactDescription: Property<String>
+
+    /**
+     * Licenses written into the published POM, e.g. `artifactLicense(ProjectLicense.MIT)`.
+     * Applied before [pom], so a custom pom block can still add to them.
+     *
+     * @default detected from the LICENSE file (project dir first, then root dir), otherwise empty (no license block)
+     */
+    val artifactLicenses: ListProperty<IProjectLicense>
+
+    /**
+     * Sets the license(s) of the published artifact, replacing any previously set.
+     */
+    fun artifactLicense(vararg licenses: IProjectLicense) {
+        artifactLicenses.set(licenses.toList())
+    }
 
     // customize pom
     var pom: (MavenPom) -> Unit

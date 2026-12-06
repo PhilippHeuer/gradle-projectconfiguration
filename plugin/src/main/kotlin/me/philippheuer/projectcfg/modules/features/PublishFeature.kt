@@ -10,6 +10,7 @@ import me.philippheuer.projectcfg.util.isRootProjectWithoutSubprojectsOrSubproje
 import org.gradle.api.Project
 import org.gradle.api.logging.LogLevel
 import org.gradle.api.publish.PublishingExtension
+import org.gradle.api.publish.maven.MavenPom
 import org.gradle.api.publish.maven.MavenPublication
 
 class PublishFeature(override var ctx: IProjectContext) : PluginModule {
@@ -22,6 +23,27 @@ class PublishFeature(override var ctx: IProjectContext) : PluginModule {
     }
 
     companion object {
+        private fun configurePom(project: Project, config: ProjectConfigurationExtension, pom: MavenPom) {
+            pom.name.set(config.artifactDisplayName.getOrElse(project.displayName))
+            pom.description.set(config.artifactDescription.getOrElse(""))
+
+            val licenses = config.artifactLicenses.get()
+            if (licenses.isNotEmpty()) {
+                PluginLogger.log(LogLevel.INFO, "pom licenses for ${project.name}: ${licenses.joinToString { it.spdxId }}")
+                pom.licenses { spec ->
+                    licenses.forEach { license ->
+                        spec.license { l ->
+                            l.name.set(license.licenseName)
+                            l.url.set(license.url)
+                        }
+                    }
+                }
+            }
+
+            // customize pom
+            config.pom.invoke(pom)
+        }
+
         fun configurePublish(project: Project, config: ProjectConfigurationExtension) {
             // plugin
             project.applyPlugin("maven-publish")
@@ -42,15 +64,11 @@ class PublishFeature(override var ctx: IProjectContext) : PluginModule {
                         pub.artifactId = config.artifactId.get()
                         pub.version = config.artifactVersion.get()
                         pub.pom { pom ->
-                            pom.name.set(config.artifactDisplayName.getOrElse(project.displayName))
-                            pom.description.set(config.artifactDescription.getOrElse(""))
-
                             if (project.pluginManager.hasPlugin("java-platform")) {
                                 pom.packaging = "pom"
                             }
 
-                            // customize pom
-                            config.pom.invoke(pom)
+                            configurePom(project, config, pom)
                         }
 
                         PluginLogger.log(LogLevel.INFO, "configured artifact: ${pub.groupId}:${pub.artifactId}:${pub.version}")
@@ -84,11 +102,7 @@ class PublishFeature(override var ctx: IProjectContext) : PluginModule {
                         pub.artifactId = config.artifactId.get() + suffix
                         pub.version = config.artifactVersion.get()
                         pub.pom { pom ->
-                            pom.name.set(config.artifactDisplayName.getOrElse(project.displayName))
-                            pom.description.set(config.artifactDescription.getOrElse(""))
-
-                            // customize pom
-                            config.pom.invoke(pom)
+                            configurePom(project, config, pom)
                         }
 
                         PluginLogger.log(LogLevel.INFO, "configured kotlin-multiplatform artifact for ${pubName}: ${pub.groupId}:${pub.artifactId}:${pub.version}")

@@ -12,10 +12,12 @@ import me.philippheuer.projectcfg.config.PluginConfig
 import me.philippheuer.projectcfg.config.ShadowConfig
 import me.philippheuer.projectcfg.domain.IProjectFramework
 import me.philippheuer.projectcfg.domain.IProjectLanguage
+import me.philippheuer.projectcfg.domain.IProjectLicense
 import me.philippheuer.projectcfg.domain.IProjectType
 import me.philippheuer.projectcfg.domain.ProjectFramework
 import me.philippheuer.projectcfg.domain.ProjectLanguage
 import me.philippheuer.projectcfg.domain.ProjectType
+import me.philippheuer.projectcfg.util.LicenseDetector
 import me.philippheuer.projectcfg.util.PluginLogger
 import me.philippheuer.projectcfg.util.TaskUtils
 import org.gradle.api.JavaVersion
@@ -49,6 +51,7 @@ open class ProjectConfigurationExtension @Inject constructor(val project: Projec
     override val artifactVersion: Property<String> = objects.property(String::class.java)
     override val artifactDisplayName: Property<String> = objects.property(String::class.java)
     override val artifactDescription: Property<String> = objects.property(String::class.java)
+    override val artifactLicenses: ListProperty<IProjectLicense> = objects.listProperty(IProjectLicense::class.java).convention(LicenseDetector.detect(project.providers, objects, project.projectDir, project.rootDir))
     override var pom: (MavenPom) -> Unit = {}
     override val native: Property<Boolean> = objects.property(Boolean::class.java).convention(false)
     override val strictChecks: Property<Boolean> = objects.property(Boolean::class.java).convention(!TaskUtils.isCI())

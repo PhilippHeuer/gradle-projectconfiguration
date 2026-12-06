@@ -21,7 +21,6 @@ import me.philippheuer.projectcfg.modules.features.SigningFeature
 import me.philippheuer.projectcfg.modules.features.TestLoggingFeature
 import me.philippheuer.projectcfg.modules.policy.DefaultRepositoryPolicy
 import me.philippheuer.projectcfg.modules.report.CycloneDXSBOM
-import me.philippheuer.projectcfg.modules.report.DependencyReport
 import me.philippheuer.projectcfg.modules.type.JavaApplicationType
 import me.philippheuer.projectcfg.modules.type.JavaLibraryType
 import me.philippheuer.projectcfg.util.ModuleUtils
@@ -65,7 +64,6 @@ abstract class ProjectConfigurationPlugin : Plugin<Project> {
                 CheckstyleFeature(ctx),
                 DetektFeature(ctx),
                 // reporting
-                DependencyReport(ctx),
                 CycloneDXSBOM(ctx),
             )
         }
